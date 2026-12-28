@@ -57,6 +57,16 @@ class DocumentBuilder
 
         // Only for invoices, equivalent documents and support documents
         if ($this->document instanceof InvoiceBase) {
+            // Type code other than the usual one of the document
+            if (isset($this->documentData['type_code'])) {
+                $this->document->setDocumentType($this->documentData['type_code']);
+            }
+
+            // Additional reference
+            if (isset($this->documentData['additional_reference'])) {
+                $this->document->setAdditionalReference($this->documentData['additional_reference']);
+            }
+
             // Set numbering range
             $this->setNumberingRange();
         }

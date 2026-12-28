@@ -30,6 +30,12 @@
         "code_type": "ds"
     },
     {
+        "name": "Documento equivalente electrónico de contingencia DIAN",
+        "code": "08",
+        "hash_type": "CUDE-SHA384",
+        "code_type": "ds"
+    },
+    {
         "name": "Documento equivalente electrónico del tiquete de máquina registradora con sistema P.O.S.",
         "code": "20",
         "hash_type": "CUDE-SHA384",

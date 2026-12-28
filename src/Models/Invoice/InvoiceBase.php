@@ -19,6 +19,11 @@ class InvoiceBase extends Document
     private ?OrderReference $orderReference = null;
 
     /**
+     * Additional reference: number and issue_date
+     */
+    private ?array $additionalReference = null;
+
+    /**
      * Due date
      */
     private ?string $dueDate = null;
@@ -88,6 +93,25 @@ class InvoiceBase extends Document
     }
 
     /**
+     * Get additional reference
+     */
+    public function getAdditionalReference(): ?array
+    {
+        return $this->additionalReference;
+    }
+
+    /**
+     * Set additional reference
+     */
+    public function setAdditionalReference(array $additionalReference): void
+    {
+        $this->additionalReference = [
+            'number' => $additionalReference['number'],
+            'issue_date' => (new DateValidator)->getDate($additionalReference['issue_date']),
+        ];
+    }
+
+    /**
      * Get due date
      */
     public function getDueDate(): ?string
@@ -117,6 +141,7 @@ class InvoiceBase extends Document
         return parent::toArray() + [
             'numbering_range' => $this->getNumberingRange()->toArray(),
             'order_reference' => $this->getOrderReference(),
+            'additional_reference' => $this->getAdditionalReference(),
             'due_date' => $this->getDueDate(),
         ];
     }
