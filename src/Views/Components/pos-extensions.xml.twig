@@ -1,0 +1,51 @@
+{# Software manufacturer #}
+<ext:UBLExtension>
+    <ext:ExtensionContent>
+        <FabricanteSoftware>
+            <InformacionDelFabricanteDelSoftware>
+                <Name>NombreApellido</Name>
+                <Value>{{ software_manufacturer.name }}</Value>
+                <Name>RazonSocial</Name>
+                <Value>{{ software_manufacturer.company }}</Value>
+                <Name>NombreSoftware</Name>
+                <Value>{{ software_manufacturer.software }}</Value>
+            </InformacionDelFabricanteDelSoftware>
+        </FabricanteSoftware>
+    </ext:ExtensionContent>
+</ext:UBLExtension>
+{# Buyer benefits #}
+<ext:UBLExtension>
+    <ext:ExtensionContent>
+        <BeneficiosComprador>
+            <InformacionBeneficiosComprador>
+                <Name>Codigo</Name>
+                <Value>{{ buyer_benefits.code }}</Value>
+                <Name>NombresApellidos</Name>
+                <Value>{{ buyer_benefits.name }}</Value>
+                <Name>Puntos</Name>
+                <Value>{{ buyer_benefits.points }}</Value>
+            </InformacionBeneficiosComprador>
+        </BeneficiosComprador>
+    </ext:ExtensionContent>
+</ext:UBLExtension>
+{# Point of sale #}
+<ext:UBLExtension>
+    <ext:ExtensionContent>
+        <PuntoVenta>
+            <InformacionCajaVenta>
+                <Name>PlacaCaja</Name>
+                <Value>{{ point_of_sale.plate }}</Value>
+                <Name>UbicaciónCaja</Name>
+                <Value>{{ point_of_sale.location }}</Value>
+                <Name>Cajero</Name>
+                <Value>{{ point_of_sale.cashier }}</Value>
+                <Name>TipoCaja</Name>
+                <Value>{{ point_of_sale.type }}</Value>
+                <Name>CódigoVenta</Name>
+                <Value>{{ point_of_sale.sale_code }}</Value>
+                <Name>SubTotal</Name>
+                <Value>{{ point_of_sale.subtotal|number_format(2, '.', '') }}</Value>
+            </InformacionCajaVenta>
+        </PuntoVenta>
+    </ext:ExtensionContent>
+</ext:UBLExtension>

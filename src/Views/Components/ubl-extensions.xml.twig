@@ -2,7 +2,7 @@
     <ext:UBLExtension>
         <ext:ExtensionContent>
             <sts:DianExtensions>
-                {% if document_type.code == '01' %}
+                {% if document_type.code in ['01', '20'] %}
                 {% include 'Components/invoice-control.xml.twig' %}
                 {% endif %}
                 <sts:InvoiceSource>
@@ -23,4 +23,7 @@
     <ext:UBLExtension>
         <ext:ExtensionContent />
     </ext:UBLExtension>
+    {% if document_type.code == '20' %}
+    {% include 'Components/pos-extensions.xml.twig' %}
+    {% endif %}
 </ext:UBLExtensions>

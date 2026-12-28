@@ -9,6 +9,11 @@ use DazzaDev\DianXmlGenerator\Models\Document;
 class CreditNote extends Document
 {
     /**
+     * List of correction reasons
+     */
+    protected const CORRECTIONS = 'credit-note-corrections';
+
+    /**
      * Correction reason
      */
     private CorrectionReason $correctionReason;
@@ -44,7 +49,7 @@ class CreditNote extends Document
      */
     public function setCorrectionReason(string $correctionReasonCode): void
     {
-        $correctionReason = (new DataLoader('credit-note-corrections'))->getByCode($correctionReasonCode);
+        $correctionReason = (new DataLoader(static::CORRECTIONS))->getByCode($correctionReasonCode);
 
         $this->correctionReason = new CorrectionReason($correctionReason);
     }

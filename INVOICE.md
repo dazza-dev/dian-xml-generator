@@ -122,6 +122,20 @@ Impuestos del documento electrónico.
 ];
 ```
 
+Los impuestos con un valor fijo por unidad (como el de bolsas) van sin porcentaje:
+
+```php
+'taxes' => [
+    [
+        'code' => '22',
+        'tax_amount' => 140.00,
+        'per_unit_amount' => 70.00, // Valor por unidad
+        'base_unit_measure' => 2, // Unidades gravadas
+        'unit_code' => '94'
+    ]
+];
+```
+
 ### Orden de compra
 
 Para referenciar una orden de compra en la factura.
@@ -185,13 +199,54 @@ Cuando emitimos notas crédito o débito la DIAN nos pide que enviemos el motivo
 'operation_type' => '2' // Anulación de factura electrónica
 ```
 
+### Documento equivalente electrónico (tiquete P.O.S.)
+
+El tipo `equivalent-document` usa la misma estructura de la factura, con su propia resolución de numeración, más estos datos obligatorios:
+
+```php
+'software_manufacturer' => [
+    'name' => 'Nombre Apellido',
+    'company' => 'FABRICANTE S.A.S.',
+    'software' => 'Nombre del software'
+],
+'buyer_benefits' => [
+    'code' => '222222222222', // Documento del comprador
+    'name' => 'Consumidor final',
+    'points' => 0
+],
+'point_of_sale' => [
+    'plate' => 'CAJA-01', // Placa de inventario de la caja
+    'location' => 'Tienda Centro',
+    'cashier' => 'Nombre del cajero',
+    'type' => 'Caja principal',
+    'sale_code' => 'EPOS1',
+    'subtotal' => 8403.36
+]
+```
+
+### Notas de ajuste al documento equivalente
+
+Los tipos `equivalent-credit-note` y `equivalent-debit-note` corrigen un documento equivalente. Usan la estructura de las notas, con `operation_type` igual a `20` y la referencia al documento con `document_type` igual a `20`:
+
+```php
+'operation_type' => '20',
+'correction_reason' => '2', // Anulación del documento equivalente electrónico
+'billing_reference' => [
+    'document_type' => '20',
+    'prefix' => 'EPOS',
+    'number' => '1',
+    'unique_identifier' => 'cude_documento',
+    'issue_date' => '2024-01-17T10:30:00Z'
+]
+```
+
 ### Instanciar `DocumentBuilder`
 
 ```php
 use DazzaDev\DianXmlGenerator\Builder\DocumentBuilder;
 
 $documentBuilder = new DocumentBuilder(
-    type: 'invoice', // invoice, support-document, credit-note o debit-note
+    type: 'invoice', // invoice, support-document, credit-note, debit-note, equivalent-document, equivalent-credit-note o equivalent-debit-note
     documentData: $documentData,
     environment: '2', // 1: Producción, 2: Pruebas
     software: $software,

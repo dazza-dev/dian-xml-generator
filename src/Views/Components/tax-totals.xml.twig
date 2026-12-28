@@ -8,10 +8,18 @@
     <cbc:TaxAmount currencyID="{{ currency.code }}">{{ group|reduce((sum, tax) => sum + tax.tax_amount, 0)|number_format(2, '.', '') }}</cbc:TaxAmount>
     {% for tax in group %}
     <cac:TaxSubtotal>
+        {% if tax.per_unit_amount is null %}
         <cbc:TaxableAmount currencyID="{{ currency.code }}">{{ tax.taxable_amount|number_format(2, '.', '') }}</cbc:TaxableAmount>
+        {% endif %}
         <cbc:TaxAmount currencyID="{{ currency.code }}">{{ tax.tax_amount|number_format(2, '.', '') }}</cbc:TaxAmount>
+        {% if tax.per_unit_amount is not null %}
+        <cbc:BaseUnitMeasure unitCode="{{ tax.unit.code }}">{{ tax.base_unit_measure|number_format(2, '.', '') }}</cbc:BaseUnitMeasure>
+        <cbc:PerUnitAmount currencyID="{{ currency.code }}">{{ tax.per_unit_amount|number_format(2, '.', '') }}</cbc:PerUnitAmount>
+        {% endif %}
         <cac:TaxCategory>
+            {% if tax.per_unit_amount is null %}
             <cbc:Percent>{{ tax.percent|number_format(2, '.', '') }}</cbc:Percent>
+            {% endif %}
             <cac:TaxScheme>
                 <cbc:ID>{{ tax.tax_type.code }}</cbc:ID>
                 <cbc:Name>{{ tax.tax_type.name }}</cbc:Name>

@@ -4,10 +4,14 @@ namespace DazzaDev\DianXmlGenerator\Builders;
 
 use DazzaDev\DianXmlGenerator\Enums\Environments;
 use DazzaDev\DianXmlGenerator\Models\CreditNote\CreditNote;
+use DazzaDev\DianXmlGenerator\Models\CreditNote\EquivalentCreditNote;
 use DazzaDev\DianXmlGenerator\Models\DebitNote\DebitNote;
+use DazzaDev\DianXmlGenerator\Models\DebitNote\EquivalentDebitNote;
 use DazzaDev\DianXmlGenerator\Models\Entities\Company;
 use DazzaDev\DianXmlGenerator\Models\Entities\Customer;
+use DazzaDev\DianXmlGenerator\Models\Invoice\EquivalentDocument;
 use DazzaDev\DianXmlGenerator\Models\Invoice\Invoice;
+use DazzaDev\DianXmlGenerator\Models\Invoice\InvoiceBase;
 use DazzaDev\DianXmlGenerator\Models\Invoice\NumberingRange;
 use DazzaDev\DianXmlGenerator\Models\Invoice\SupportDocument;
 use DazzaDev\DianXmlGenerator\XmlHelper;
@@ -16,11 +20,20 @@ use InvalidArgumentException;
 
 class DocumentBuilder
 {
+    /**
+     * View of the document types that share one with another type
+     */
+    private const VIEWS = [
+        'equivalent-document' => 'invoice',
+        'equivalent-credit-note' => 'credit-note',
+        'equivalent-debit-note' => 'debit-note',
+    ];
+
     private string $documentType;
 
     private array $documentData;
 
-    private Invoice|SupportDocument|CreditNote|DebitNote $document;
+    private InvoiceBase|CreditNote|DebitNote $document;
 
     public function __construct(string $documentType, array $documentData, string|int $environment, array $software)
     {
@@ -42,10 +55,17 @@ class DocumentBuilder
         $this->document->setNumber($this->documentData['number']);
         $this->document->setDate($this->documentData['date']);
 
-        // Only for invoices and support documents
-        if ($this->document instanceof Invoice || $this->document instanceof SupportDocument) {
+        // Only for invoices, equivalent documents and support documents
+        if ($this->document instanceof InvoiceBase) {
             // Set numbering range
             $this->setNumberingRange();
+        }
+
+        // Data only equivalent documents carry
+        if ($this->document instanceof EquivalentDocument) {
+            $this->document->setSoftwareManufacturer($this->documentData['software_manufacturer']);
+            $this->document->setBuyerBenefits($this->documentData['buyer_benefits']);
+            $this->document->setPointOfSale($this->documentData['point_of_sale']);
         }
 
         // Due date
@@ -111,14 +131,16 @@ class DocumentBuilder
     /**
      * Get document model
      */
-    private function documentModel(): Invoice|SupportDocument|CreditNote|DebitNote
+    private function documentModel(): InvoiceBase|CreditNote|DebitNote
     {
         return match ($this->documentType) {
             'invoice' => new Invoice,
             'support-document' => new SupportDocument,
-            'equivalent-document' => new Invoice,
+            'equivalent-document' => new EquivalentDocument,
             'credit-note' => new CreditNote,
             'debit-note' => new DebitNote,
+            'equivalent-credit-note' => new EquivalentCreditNote,
+            'equivalent-debit-note' => new EquivalentDebitNote,
             default => throw new InvalidArgumentException("Invalid document type: $this->documentType"),
         };
     }
@@ -126,7 +148,7 @@ class DocumentBuilder
     /**
      * Get document
      */
-    public function getDocument(): Invoice|SupportDocument|CreditNote|DebitNote
+    public function getDocument(): InvoiceBase|CreditNote|DebitNote
     {
         return $this->document;
     }
@@ -136,7 +158,7 @@ class DocumentBuilder
      */
     public function getXml(): DOMDocument
     {
-        return (new XmlHelper)->getXml($this->documentType, $this->document->toArray());
+        return (new XmlHelper)->getXml(self::VIEWS[$this->documentType] ?? $this->documentType, $this->document->toArray());
     }
 
     /**

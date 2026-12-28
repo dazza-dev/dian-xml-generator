@@ -3,5 +3,8 @@
         <cbc:ID>{{ billing_reference.prefix }}{{ billing_reference.number }}</cbc:ID>
         <cbc:UUID schemeName="{{ billing_reference.document_type.hash_type }}">{{ billing_reference.unique_identifier }}</cbc:UUID>
         <cbc:IssueDate>{{ billing_reference.issue_date }}</cbc:IssueDate>
+        {% if document_type.code in ['93', '94'] %}
+        <cbc:DocumentTypeCode>{{ billing_reference.document_type.code }}</cbc:DocumentTypeCode>
+        {% endif %}
     </cac:{{ node }}>
 </cac:BillingReference>

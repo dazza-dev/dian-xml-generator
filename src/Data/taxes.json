@@ -35,6 +35,11 @@
         "description": "Retención sobre el ICA"
     },
     {
+        "code": "08",
+        "name": "IC Porcentual",
+        "description": "Impuesto al Consumo Departamental Porcentual"
+    },
+    {
         "code": "20",
         "name": "FtoHorticultura",
         "description": "Cuota de Fomento Hortifrutícula"
@@ -46,7 +51,7 @@
     },
     {
         "code": "22",
-        "name": "Bolsas",
+        "name": "INC Bolsas",
         "description": "Impuesto Nacional al Consumo de Bolsa Plástica"
     },
     {
@@ -68,6 +73,36 @@
         "code": "26",
         "name": "Sordicom",
         "description": "Contribución minoristas (Combustibles)"
+    },
+    {
+        "code": "30",
+        "name": "IC Datos",
+        "description": "Impuesto al Consumo de Datos"
+    },
+    {
+        "code": "32",
+        "name": "ICL",
+        "description": "Impuesto al Consumo de Licores"
+    },
+    {
+        "code": "33",
+        "name": "INPP",
+        "description": "Impuesto nacional productos plásticos"
+    },
+    {
+        "code": "34",
+        "name": "IBUA",
+        "description": "Impuesto a las bebidas ultraprocesadas azucaradas"
+    },
+    {
+        "code": "35",
+        "name": "ICUI",
+        "description": "Impuesto a los productos comestibles ultraprocesados industrialmente y/o con alto contenido de azúcares añadidos, sodio o grasas saturadas"
+    },
+    {
+        "code": "36",
+        "name": "ADV",
+        "description": "Ad valorem"
     },
     {
         "code": "ZY",

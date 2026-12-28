@@ -1,5 +1,7 @@
 <cac:DiscrepancyResponse>
+    {% if document_type.code not in ['93', '94'] %}
     <cbc:ReferenceID>{{ billing_reference.prefix }}{{ billing_reference.number }}</cbc:ReferenceID>
+    {% endif %}
     <cbc:ResponseCode>{{ correction_reason.code }}</cbc:ResponseCode>
     <cbc:Description>{{ correction_reason.name }}</cbc:Description>
 </cac:DiscrepancyResponse>
