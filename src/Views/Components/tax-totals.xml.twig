@@ -1,7 +1,12 @@
-{% if taxes is not empty %}
+{% set groups = {} %}
+{% for tax in taxes %}
+{% set key = 'tax_' ~ tax.tax_type.code %}
+{% set groups = groups|merge({(key): (groups[key] ?? [])|merge([tax])}) %}
+{% endfor %}
+{% for group in groups %}
 <cac:TaxTotal>
-    <cbc:TaxAmount currencyID="{{ currency.code }}">{{ taxes|reduce((sum, tax) => sum + tax.tax_amount, 0)|number_format(2, '.', '') }}</cbc:TaxAmount>
-    {% for tax in taxes %}
+    <cbc:TaxAmount currencyID="{{ currency.code }}">{{ group|reduce((sum, tax) => sum + tax.tax_amount, 0)|number_format(2, '.', '') }}</cbc:TaxAmount>
+    {% for tax in group %}
     <cac:TaxSubtotal>
         <cbc:TaxableAmount currencyID="{{ currency.code }}">{{ tax.taxable_amount|number_format(2, '.', '') }}</cbc:TaxableAmount>
         <cbc:TaxAmount currencyID="{{ currency.code }}">{{ tax.tax_amount|number_format(2, '.', '') }}</cbc:TaxAmount>
@@ -15,4 +20,4 @@
     </cac:TaxSubtotal>
     {% endfor %}
 </cac:TaxTotal>
-{% endif %}
+{% endfor %}
