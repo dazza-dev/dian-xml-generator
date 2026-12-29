@@ -4,7 +4,7 @@
    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
    xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
    xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"
-   xmlns:sts="http://www.dian.gov.co/contratos/facturaelectronica/v1/Structures"
+   xmlns:sts="dian:gov:co:facturaelectronica:Structures-2-1"
    xmlns:xades="http://uri.etsi.org/01903/v1.3.2#"
    xmlns:xades141="http://uri.etsi.org/01903/v1.4.1#"
    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -37,24 +37,26 @@
         <cbc:ID>{{ order_reference.number }}</cbc:ID>
     </cac:OrderReference>
     {% endif %}
+    {# BillingReference #}
+    {% if billing_reference %}
+    {% include 'Components/billing-reference.xml.twig' with {
+        'node': 'CreditNoteDocumentReference'
+    } %}
+    {% endif %}
     {# AccountingSupplierParty #}
-    {% include 'Components/accounting.xml.twig' with {
+    {% include 'Components/support-party.xml.twig' with {
         'node': 'AccountingSupplierParty',
-        'entity': company,
-        'show_merchant_registration': true,
+        'entity': customer,
         'show_physical_location': true
     } %}
     {# AccountingCustomerParty #}
-    {% include 'Components/accounting.xml.twig' with {
+    {% include 'Components/support-party.xml.twig' with {
         'node': 'AccountingCustomerParty',
-        'entity': customer,
-        'show_merchant_registration': false,
+        'entity': company,
         'show_physical_location': false
     } %}
     {# PaymentMeans #}
     {% include 'Components/payment-means.xml.twig' %}
-    {# PrePaidPayment #}
-    {% include 'Components/prepaid-payment.xml.twig' %}
     {# AllowanceCharges #}
     {% include 'Components/allowance-charges.xml.twig' with {
         'allowance_charges': allowance_charges

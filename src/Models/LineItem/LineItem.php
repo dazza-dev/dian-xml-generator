@@ -2,7 +2,9 @@
 
 namespace DazzaDev\DianXmlGenerator\Models\LineItem;
 
+use DateTime;
 use DazzaDev\DianXmlGenerator\DataLoader;
+use DazzaDev\DianXmlGenerator\DateValidator;
 use DazzaDev\DianXmlGenerator\Models\AllowanceCharge\AllowanceCharge;
 use DazzaDev\DianXmlGenerator\Models\Tax\Tax;
 
@@ -64,6 +66,11 @@ class LineItem
     private ?ReferencePrice $referencePrice = null;
 
     /**
+     * Purchase date, only for support documents
+     */
+    private ?string $purchaseDate = null;
+
+    /**
      * LineItem constructor
      */
     public function __construct(array $data = [])
@@ -90,6 +97,11 @@ class LineItem
         // Reference price
         if (isset($data['reference_price']) && is_array($data['reference_price'])) {
             $this->setReferencePrice($data['reference_price']);
+        }
+
+        // Purchase date
+        if (isset($data['purchase_date'])) {
+            $this->setPurchaseDate($data['purchase_date']);
         }
     }
 
@@ -293,6 +305,22 @@ class LineItem
         $this->referencePrice = $referencePrice instanceof ReferencePrice ? $referencePrice : new ReferencePrice($referencePrice);
     }
 
+    /**
+     * Get purchase date
+     */
+    public function getPurchaseDate(): ?string
+    {
+        return $this->purchaseDate;
+    }
+
+    /**
+     * Set purchase date
+     */
+    public function setPurchaseDate(string|DateTime $purchaseDate): void
+    {
+        $this->purchaseDate = (new DateValidator)->getDate($purchaseDate);
+    }
+
     public function toArray(): array
     {
         return [
@@ -310,6 +338,7 @@ class LineItem
             'allowance_charges' => array_map(function (AllowanceCharge $allowanceCharge) {
                 return $allowanceCharge->toArray();
             }, $this->getAllowanceCharges()),
+            'purchase_date' => $this->getPurchaseDate(),
             'reference_price' => $this->getReferencePrice() ? $this->getReferencePrice()->toArray() : null,
         ];
     }

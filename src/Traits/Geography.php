@@ -41,9 +41,9 @@ trait Geography
     /**
      * Set address
      */
-    public function setAddress(string $address): void
+    public function setAddress(string $address, ?string $zipCode = null): void
     {
-        $this->address = new Address(['addressLine' => $address]);
+        $this->address = new Address(['addressLine' => $address, 'zipCode' => $zipCode]);
     }
 
     /**

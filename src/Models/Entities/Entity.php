@@ -85,7 +85,7 @@ class Entity extends EntityBase
 
         // Address
         if (isset($data['address']) && $data['address'] !== '') {
-            $this->setAddress($data['address']);
+            $this->setAddress($data['address'], $data['postal_code'] ?? null);
         }
 
         // City

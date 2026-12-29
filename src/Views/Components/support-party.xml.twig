@@ -1,0 +1,40 @@
+<cac:{{ node }}>
+    <cbc:AdditionalAccountID>{{ entity.entity_type.code }}</cbc:AdditionalAccountID>
+    <cac:Party>
+        {% if show_physical_location and entity.address.address_line %}
+        <cac:PhysicalLocation>
+            <cac:Address>
+                {% if entity.city.code %}
+                <cbc:ID>{{ entity.city.code }}</cbc:ID>
+                <cbc:CityName>{{ entity.city.name }}</cbc:CityName>
+                {% endif %}
+                {% if entity.address.zip_code %}
+                <cbc:PostalZone>{{ entity.address.zip_code }}</cbc:PostalZone>
+                {% endif %}
+                {% if entity.state.code %}
+                <cbc:CountrySubentity>{{ entity.state.name }}</cbc:CountrySubentity>
+                <cbc:CountrySubentityCode>{{ entity.state.code }}</cbc:CountrySubentityCode>
+                {% endif %}
+                <cac:AddressLine>
+                    <cbc:Line>{{ entity.address.address_line }}</cbc:Line>
+                </cac:AddressLine>
+                {% if entity.country.code %}
+                <cac:Country>
+                    <cbc:IdentificationCode>{{ entity.country.code }}</cbc:IdentificationCode>
+                    <cbc:Name languageID="es">{{ entity.country.name }}</cbc:Name>
+                </cac:Country>
+                {% endif %}
+            </cac:Address>
+        </cac:PhysicalLocation>
+        {% endif %}
+        <cac:PartyTaxScheme>
+            <cbc:RegistrationName>{{ entity.name }}</cbc:RegistrationName>
+            <cbc:CompanyID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" {% if entity.identification_type.code == '31' %} schemeID="{{ entity.verification_code }}" {% endif %} schemeName="{{ entity.identification_type.code }}">{{ entity.identification_number }}</cbc:CompanyID>
+            <cbc:TaxLevelCode listName="{{ entity.regime.code }}">{{ entity.liability.code }}</cbc:TaxLevelCode>
+            <cac:TaxScheme>
+                <cbc:ID>{{ entity.tax_scheme.code }}</cbc:ID>
+                <cbc:Name>{{ entity.tax_scheme.name }}</cbc:Name>
+            </cac:TaxScheme>
+        </cac:PartyTaxScheme>
+    </cac:Party>
+</cac:{{ node }}>

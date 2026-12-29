@@ -5,6 +5,7 @@ namespace DazzaDev\DianXmlGenerator\Builders;
 use DazzaDev\DianXmlGenerator\Enums\Environments;
 use DazzaDev\DianXmlGenerator\Models\CreditNote\CreditNote;
 use DazzaDev\DianXmlGenerator\Models\CreditNote\EquivalentCreditNote;
+use DazzaDev\DianXmlGenerator\Models\CreditNote\SupportAdjustmentNote;
 use DazzaDev\DianXmlGenerator\Models\DebitNote\DebitNote;
 use DazzaDev\DianXmlGenerator\Models\DebitNote\EquivalentDebitNote;
 use DazzaDev\DianXmlGenerator\Models\Entities\Company;
@@ -39,6 +40,11 @@ class DocumentBuilder
     {
         $this->documentType = $documentType;
         $this->documentData = $documentData;
+
+        // The seller takes the customer's place in the documents its buyer issues
+        if (isset($documentData['supplier'])) {
+            $this->documentData['customer'] = $documentData['supplier'];
+        }
 
         // Determine the document type
         $this->document = $this->documentModel();
@@ -151,6 +157,7 @@ class DocumentBuilder
             'debit-note' => new DebitNote,
             'equivalent-credit-note' => new EquivalentCreditNote,
             'equivalent-debit-note' => new EquivalentDebitNote,
+            'support-adjustment-note' => new SupportAdjustmentNote,
             default => throw new InvalidArgumentException("Invalid document type: $this->documentType"),
         };
     }
@@ -205,7 +212,7 @@ class DocumentBuilder
 
         // Company Address
         if (isset($this->documentData['company']['address'])) {
-            $company->setAddress($this->documentData['company']['address']);
+            $company->setAddress($this->documentData['company']['address'], $this->documentData['company']['postal_code'] ?? null);
         }
 
         // Company City
@@ -255,7 +262,7 @@ class DocumentBuilder
 
         // Customer Address
         if (isset($this->documentData['customer']['address'])) {
-            $customer->setAddress($this->documentData['customer']['address']);
+            $customer->setAddress($this->documentData['customer']['address'], $this->documentData['customer']['postal_code'] ?? null);
         }
 
         // Customer City

@@ -62,6 +62,27 @@ Datos de quien recibe el documento electrónico.
 ];
 ```
 
+### Vendedor (solo para documentos soporte y sus notas de ajuste)
+
+En un documento soporte `company` es el comprador, que es quien lo emite, y `supplier` es el vendedor no obligado a facturar. No lleva `customer`. Un vendedor residente se identifica con NIT (`31`) y necesita el código postal.
+
+```php
+'supplier' => [
+    'identification_type' => 31,
+    'identification_number' => '1020304050',
+    'entity_type' => 2,
+    'regime' => 49,
+    'liability' => 'R-99-PN',
+    'name' => 'Juan Pérez',
+    'email' => 'juan.perez@email.com',
+    'address' => 'Calle 45 # 67-89',
+    'city' => '25053',
+    'state' => '25',
+    'country' => 'CO',
+    'postal_code' => '252007'
+];
+```
+
 ### Resolución de factura electronica (solo para facturas y documentos soporte)
 
 Datos de la resolución de facturación electronica asociada en el software (para habilitación siempre son estos).
@@ -240,13 +261,36 @@ Los tipos `equivalent-credit-note` y `equivalent-debit-note` corrigen un documen
 ]
 ```
 
+### Documento soporte en adquisiciones a no obligados a facturar
+
+Tipo `support-document`, con `operation_type` `10` para un vendedor residente y `11` para uno que no lo es. Lleva su propia resolución de numeración. Cada línea puede llevar `purchase_date`, el día de la compra: si es el de la generación se informa como operación individual y, si es anterior, como acumulado semanal. Sin él se toma el día de la generación.
+
+```php
+'purchase_date' => '2024-01-17T10:30:00-05:00',
+```
+
+### Nota de ajuste al documento soporte
+
+Tipo `support-adjustment-note`. Usa la misma `operation_type` del documento que corrige, con el motivo y la referencia:
+
+```php
+'correction_reason' => '2', // Anulación del documento soporte
+'billing_reference' => [
+    'document_type' => '05',
+    'prefix' => 'DS',
+    'number' => '1',
+    'unique_identifier' => 'cuds_documento',
+    'issue_date' => '2024-01-17T10:30:00Z'
+]
+```
+
 ### Instanciar `DocumentBuilder`
 
 ```php
 use DazzaDev\DianXmlGenerator\Builder\DocumentBuilder;
 
 $documentBuilder = new DocumentBuilder(
-    type: 'invoice', // invoice, support-document, credit-note, debit-note, equivalent-document, equivalent-credit-note o equivalent-debit-note
+    type: 'invoice', // invoice, support-document, support-adjustment-note, credit-note, debit-note, equivalent-document, equivalent-credit-note o equivalent-debit-note
     documentData: $documentData,
     environment: '2', // 1: Producción, 2: Pruebas
     software: $software,

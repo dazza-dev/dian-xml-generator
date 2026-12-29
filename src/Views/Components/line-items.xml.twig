@@ -3,8 +3,17 @@
         <cbc:ID>{{ loop.index }}</cbc:ID>
         <cbc:{{ nodeQty }} unitCode="{{ item.unit.code }}">{{ item.quantity|number_format(6, '.', '') }}</cbc:{{ nodeQty }}>
         <cbc:LineExtensionAmount currencyID="{{ currency.code }}">{{ item.total_amount|number_format(2, '.', '') }}</cbc:LineExtensionAmount>
-        {% if document_type.code not in ['92', '93'] %}
+        {% if document_type.code not in ['05', '92', '93', '95'] %}
         <cbc:FreeOfChargeIndicator>{{ item.free_of_charge ? 'true' : 'false' }}</cbc:FreeOfChargeIndicator>
+        {% endif %}
+        {# When the goods were bought, support documents only #}
+        {% if document_type.code == '05' %}
+        {% set purchase_date = item.purchase_date ?? issue_date %}
+        <cac:InvoicePeriod>
+            <cbc:StartDate>{{ purchase_date }}</cbc:StartDate>
+            <cbc:DescriptionCode>{{ purchase_date == issue_date ? '1' : '2' }}</cbc:DescriptionCode>
+            <cbc:Description>{{ purchase_date == issue_date ? 'Por operación' : 'Acumulado semanal' }}</cbc:Description>
+        </cac:InvoicePeriod>
         {% endif %}
         {# Commercial Sample - Applies when a product is a gift or commercial sample #}
         {% if item.free_of_charge %}
@@ -26,7 +35,7 @@
         } %}
         <cac:Item>
             <cbc:Description>{{ item.name }}</cbc:Description>
-            {% if document_type.code in ['01', '03', '04', '07', '08', '20', '93', '94'] %}
+            {% if document_type.code in ['01', '03', '04', '05', '07', '08', '20', '93', '94', '95'] %}
             <cac:StandardItemIdentification>
                 <cbc:ID schemeID="{{ item.item_type.code }}" schemeName="{{ item.item_type.name }}" schemeAgencyID="{{ item.item_type.agency_id }}">{{ item.code }}</cbc:ID>
             </cac:StandardItemIdentification>
@@ -43,7 +52,7 @@
             {% endif %}
         </cac:Item>
         <cac:Price>
-            <cbc:PriceAmount currencyID="{{ currency.code }}">{{ item.unit_price|number_format(2, '.', '') }}</cbc:PriceAmount>
+            <cbc:PriceAmount currencyID="{{ currency.code }}">{{ item.unit_price|number_format(document_type.code in ['05', '95'] ? 6 : 2, '.', '') }}</cbc:PriceAmount>
             <cbc:BaseQuantity unitCode="{{ item.unit.code }}">{{ item.quantity|number_format(6, '.', '') }}</cbc:BaseQuantity>
         </cac:Price>
     </cac:{{ node }}>
