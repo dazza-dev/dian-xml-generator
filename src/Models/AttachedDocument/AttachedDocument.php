@@ -45,14 +45,24 @@ class AttachedDocument
     private string $uniqueCode;
 
     /**
+     * Hash type of the unique code
+     */
+    private string $hashType = 'CUFE-SHA384';
+
+    /**
+     * Environment code
+     */
+    private string $environment = '1';
+
+    /**
      * Signed XML
      */
     private string $signedXml;
 
     /**
-     * Application response
+     * Application response, null for a document issued without validation
      */
-    private string $applicationResponse;
+    private ?string $applicationResponse = null;
 
     /**
      * Attached document constructor
@@ -99,6 +109,16 @@ class AttachedDocument
         // Unique code
         if (isset($data['unique_code']) && is_string($data['unique_code'])) {
             $this->setUniqueCode($data['unique_code']);
+        }
+
+        // Hash type
+        if (isset($data['hash_type'])) {
+            $this->setHashType($data['hash_type']);
+        }
+
+        // Environment
+        if (isset($data['environment'])) {
+            $this->setEnvironment($data['environment']);
         }
 
         // Signed XML
@@ -244,6 +264,38 @@ class AttachedDocument
     }
 
     /**
+     * Get hash type
+     */
+    public function getHashType(): string
+    {
+        return $this->hashType;
+    }
+
+    /**
+     * Set hash type
+     */
+    public function setHashType(string $hashType): void
+    {
+        $this->hashType = $hashType;
+    }
+
+    /**
+     * Get environment code
+     */
+    public function getEnvironment(): string
+    {
+        return $this->environment;
+    }
+
+    /**
+     * Set environment code
+     */
+    public function setEnvironment(string $environment): void
+    {
+        $this->environment = $environment;
+    }
+
+    /**
      * Get signed XML
      */
     public function getSignedXml(): string
@@ -262,7 +314,7 @@ class AttachedDocument
     /**
      * Get application response
      */
-    public function getApplicationResponse(): string
+    public function getApplicationResponse(): ?string
     {
         return $this->applicationResponse;
     }
@@ -270,9 +322,19 @@ class AttachedDocument
     /**
      * Set application response
      */
-    public function setApplicationResponse(string $applicationResponse): void
+    public function setApplicationResponse(?string $applicationResponse): void
     {
         $this->applicationResponse = $applicationResponse;
+    }
+
+    /**
+     * Get the date or time the application response declares, null when it has none
+     */
+    private function getValidationMoment(string $tag): ?string
+    {
+        $pattern = '/<(?:\w+:)?'.$tag.'[^>]*>\s*([^<\s]+)/';
+
+        return preg_match($pattern, (string) $this->applicationResponse, $matches) ? $matches[1] : null;
     }
 
     /**
@@ -288,6 +350,10 @@ class AttachedDocument
             'customer' => $this->customer->toArray(),
             'company' => $this->company->toArray(),
             'unique_code' => $this->uniqueCode,
+            'hash_type' => $this->hashType,
+            'environment' => $this->environment,
+            'validation_date' => $this->getValidationMoment('IssueDate') ?? $this->issueDate,
+            'validation_time' => $this->getValidationMoment('IssueTime') ?? $this->issueTime,
             'signed_xml' => $this->signedXml,
             'application_response' => $this->applicationResponse,
         ];

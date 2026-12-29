@@ -23,8 +23,10 @@ class AttachedDocumentBuilder
         $this->attachedDocument->setNumber($this->attachedDocumentData['number']);
         $this->attachedDocument->setDate($this->attachedDocumentData['date']);
         $this->attachedDocument->setUniqueCode($this->attachedDocumentData['unique_code']);
+        $this->attachedDocument->setHashType($this->attachedDocumentData['hash_type'] ?? 'CUFE-SHA384');
+        $this->attachedDocument->setEnvironment($this->attachedDocumentData['environment'] ?? '1');
         $this->attachedDocument->setSignedXml($this->attachedDocumentData['signed_xml']);
-        $this->attachedDocument->setApplicationResponse($this->attachedDocumentData['application_response']);
+        $this->attachedDocument->setApplicationResponse($this->attachedDocumentData['application_response'] ?? null);
         $this->setCustomer();
         $this->setCompany();
     }

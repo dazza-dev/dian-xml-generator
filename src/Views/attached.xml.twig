@@ -8,10 +8,15 @@
         xmlns:xades="http://uri.etsi.org/01903/v1.3.2#"
         xmlns:xades141="http://uri.etsi.org/01903/v1.4.1#"
         xmlns="urn:oasis:names:specification:ubl:schema:xsd:AttachedDocument-2">
+    <ext:UBLExtensions>
+        <ext:UBLExtension>
+            <ext:ExtensionContent></ext:ExtensionContent>
+        </ext:UBLExtension>
+    </ext:UBLExtensions>
     <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
     <cbc:CustomizationID>Documentos adjuntos</cbc:CustomizationID>
-    <cbc:ProfileID>DIAN 2.1</cbc:ProfileID>
-    <cbc:ProfileExecutionID>1</cbc:ProfileExecutionID>
+    <cbc:ProfileID>Factura Electrónica de Venta</cbc:ProfileID>
+    <cbc:ProfileExecutionID>{{ environment }}</cbc:ProfileExecutionID>
     <cbc:ID>{{ prefix }}{{ number }}</cbc:ID>
     <cbc:IssueDate>{{ issue_date }}</cbc:IssueDate>
     <cbc:IssueTime>{{ issue_time }}</cbc:IssueTime>
@@ -56,24 +61,25 @@
         <cac:ExternalReference>
             <cbc:MimeCode>text/xml</cbc:MimeCode>
             <cbc:EncodingCode>UTF-8</cbc:EncodingCode>
-            <cbc:Description><![CDATA[{{ signed_xml|raw }}]]></cbc:Description>
+            <cbc:Description><![CDATA[{{ signed_xml|replace({']]>': ']]]]><![CDATA[>'})|raw }}]]></cbc:Description>
         </cac:ExternalReference>
     </cac:Attachment>
     {# End Attached Signed XML #}
     {# Attached ApplicationResponse #}
+    {% if application_response %}
     <cac:ParentDocumentLineReference>
         <cbc:LineID>1</cbc:LineID>
         <cac:DocumentReference>
             <cbc:ID>{{ prefix }}{{ number }}</cbc:ID>
-            <cbc:UUID schemeName="CUFE-SHA384">{{ unique_code }}</cbc:UUID>
-            <cbc:IssueDate>{{ issue_date }}</cbc:IssueDate>
+            <cbc:UUID schemeName="{{ hash_type }}">{{ unique_code }}</cbc:UUID>
+            <cbc:IssueDate>{{ validation_date }}</cbc:IssueDate>
             <cbc:DocumentType>ApplicationResponse</cbc:DocumentType>
             {# Attached #}
             <cac:Attachment>
                 <cac:ExternalReference>
                     <cbc:MimeCode>text/xml</cbc:MimeCode>
                     <cbc:EncodingCode>UTF-8</cbc:EncodingCode>
-                    <cbc:Description><![CDATA[{{ application_response|raw }}]]></cbc:Description>
+                    <cbc:Description><![CDATA[{{ application_response|replace({']]>': ']]]]><![CDATA[>'})|raw }}]]></cbc:Description>
                 </cac:ExternalReference>
             </cac:Attachment>
             {# End Attached #}
@@ -81,11 +87,12 @@
             <cac:ResultOfVerification>
                 <cbc:ValidatorID>Unidad Especial Dirección de Impuestos y Aduanas Nacionales</cbc:ValidatorID>
                 <cbc:ValidationResultCode>02</cbc:ValidationResultCode>
-                <cbc:ValidationDate>{{ issue_date }}</cbc:ValidationDate>
-                <cbc:ValidationTime>{{ issue_time }}</cbc:ValidationTime>
+                <cbc:ValidationDate>{{ validation_date }}</cbc:ValidationDate>
+                <cbc:ValidationTime>{{ validation_time }}</cbc:ValidationTime>
             </cac:ResultOfVerification>
             {# End Validation #}
         </cac:DocumentReference>
     </cac:ParentDocumentLineReference>
+    {% endif %}
     {# End Attached ApplicationResponse #}
 </AttachedDocument>
