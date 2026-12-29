@@ -26,7 +26,7 @@
         } %}
         <cac:Item>
             <cbc:Description>{{ item.name }}</cbc:Description>
-            {% if document_type.code in ['01', '04', '08', '20', '93', '94'] %}
+            {% if document_type.code in ['01', '03', '04', '07', '08', '20', '93', '94'] %}
             <cac:StandardItemIdentification>
                 <cbc:ID schemeID="{{ item.item_type.code }}" schemeName="{{ item.item_type.name }}" schemeAgencyID="{{ item.item_type.agency_id }}">{{ item.code }}</cbc:ID>
             </cac:StandardItemIdentification>

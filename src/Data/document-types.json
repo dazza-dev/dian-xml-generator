@@ -30,6 +30,12 @@
         "code_type": "ds"
     },
     {
+        "name": "Documento equivalente electrónico de contingencia del facturador",
+        "code": "07",
+        "hash_type": "CUDE-SHA384",
+        "code_type": "ds"
+    },
+    {
         "name": "Documento equivalente electrónico de contingencia DIAN",
         "code": "08",
         "hash_type": "CUDE-SHA384",
